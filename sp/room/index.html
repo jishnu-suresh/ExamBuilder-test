@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>
+/* 🧪 BEE TEST COPY: keeps its saved data apart from the live BEE on the same site */
+(function(){
+  var P = "beeSP:", ls = window.localStorage;
+  var shim = {
+    getItem: function(k){ return ls.getItem(P + k); },
+    setItem: function(k, v){ return ls.setItem(P + k, v); },
+    removeItem: function(k){ return ls.removeItem(P + k); },
+    clear: function(){ Object.keys(ls).forEach(function(k){ if(k.indexOf(P) === 0) ls.removeItem(k); }); },
+    key: function(i){ var ks = Object.keys(ls).filter(function(k){ return k.indexOf(P) === 0; }); return ks[i] ? ks[i].slice(P.length) : null; },
+    get length(){ return Object.keys(ls).filter(function(k){ return k.indexOf(P) === 0; }).length; }
+  };
+  try{ Object.defineProperty(window, "localStorage", { configurable: true, get: function(){ return shim; } }); }catch(e){}
+  var idb = window.indexedDB;
+  if(idb){
+    var open = idb.open.bind(idb), del = idb.deleteDatabase.bind(idb);
+    idb.open = function(n, v){ return v === undefined ? open(P + n) : open(P + n, v); };
+    idb.deleteDatabase = function(n){ return del(P + n); };
+  }
+  if(window.BroadcastChannel){ var BC = window.BroadcastChannel; window.BroadcastChannel = function(n){ return new BC(P + n); }; window.BroadcastChannel.prototype = BC.prototype; }
+  window.BEE_LIB = {"mode": "sharepoint", "tenantId": "5231403e-ba9d-45e1-b077-58480384b6ba", "clientId": "2b4ec184-9608-4377-9a00-a328a0ed2549", "siteUrl": "https://thehiveacademyfrance.sharepoint.com/sites/BEELibrary", "redirectUri": "../auth.html", "takePage": "https://jishnu-suresh.github.io/ExamBuilder-test/sp/take/"};
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧪 TEST · 📡 BEE · Live exam room</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#FAF7F0;--ink:#2A2620;--muted:#7A7062;--line:#E7DECB;--gold:#B5892E;--gold-d:#8C6620}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:20px;color:var(--gold-d)}#clock{font:600 22px/1 system-ui;font-variant-numeric:tabular-nums}
+#who{color:var(--muted);font-size:.9em}.sp{flex:1}
+main{padding:18px 22px;max-width:1700px;margin:0 auto}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;cursor:pointer}.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold-d);border-color:var(--gold-d);color:#fff}.btn:disabled{opacity:.6}
+.hint{color:var(--muted);font-size:.88em}.err{color:#B4452F;font-weight:600}.hidden{display:none!important}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px}.bar b#roomName{font-size:1.35em}
+.room-sum{display:flex;flex-wrap:wrap;gap:6px}.room-chip{padding:3px 10px;border-radius:10px;font-size:.92em;background:#eee}
+.room-grid{display:block}.room-grid.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.room-room{text-align:left;font:inherit;cursor:pointer;border:1.5px solid #e7e1d3;border-left:7px solid #3B8A5A;border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.room-room:hover{border-color:var(--gold)}.room-room.alert{border-left-color:#C2553D;background:#FDF6F4}.room-room .room-name{font-size:1.25em}
+.room-exam{margin:0 0 18px}.room-exam h4{margin:4px 0 10px;font-size:1.1em}.room-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.room-card{border:1.5px solid #e7e1d3;border-left-width:7px;border-radius:12px;padding:10px 12px;background:#fff}.room-name{font-weight:700}.room-st{margin:4px 0;font-weight:600}
+.room-facts{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.9em}.room-warn{color:#B4452F;font-weight:600}
+.room-card.w,.room-chip.w{border-left-color:#3B8A5A}.room-chip.w{background:#E6F4EA}.room-card.l,.room-chip.l{border-left-color:#C2553D}.room-chip.l{background:#FBE6E1}.room-card.l{background:#FDF3F1}
+.room-card.b,.room-chip.b{border-left-color:#C99A2E}.room-chip.b{background:#FFF4CC}.room-card.t,.room-chip.t{border-left-color:#8E44AD}.room-chip.t{background:#F1E6F7}
+.room-card.f,.room-chip.f{border-left-color:#1F4FB8}.room-chip.f{background:#E6EDFB}.room-card.f{opacity:.8}.room-card.g,.room-chip.g{border-left-color:#999}.room-chip.g{background:#eee}.room-card.g{background:#F5F5F5}
+#gate{max-width:520px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 30px;text-align:center}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2A2620;color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}#toast.on{opacity:1}
+body.big{font-size:18px}
+</style></head><body>
+<header><h1>📡 Live exam room</h1><span id="clock"></span><span class="sp"></span><span id="roomWhen" class="hint"></span><span id="who"></span>
+  <button type="button" class="btn" id="bigBtn" title="Bigger text, for a screen on the wall">A+</button><button type="button" class="btn" id="fsBtn">⛶ Full screen</button><a class="btn" id="beeLink" href="../" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">🐝 BEE</a></header>
+<main>
+  <div id="gate"><div style="font-size:42px">📡</div><p id="gateMsg">See every exam room of today, and every laptop in it.</p><button type="button" class="btn primary" id="signIn">Sign in with Microsoft</button><p class="err" id="gateErr"></p></div>
+  <div id="app" class="hidden">
+    <div class="bar"><button type="button" class="btn" id="roomBack">← All rooms</button><b id="roomName"></b><span id="roomSum" class="room-sum"></span><span class="sp" style="flex:1"></span>
+      <button type="button" class="btn" id="roomRefresh">↻ Refresh</button><button type="button" class="btn primary" id="roomCollect">📥 Collect the answers (ZIP)</button></div>
+    <div id="roomGrid" class="room-grid"></div>
+    <p class="hint">Updates every 15 seconds. A laptop not heard from for 2 minutes shows <b>no signal</b>: the student carries on and the answers are saved on the laptop. Tip: a room's own link (the address when it is open) shows only that room, e.g. on the screen in that room.</p>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+/* ---- 📡 the live exam room on its own page (…/room/): sign in with the school account, find the room site in the library's
+   settings, then the same central view as in BEE (68c_roomview.js), full screen, refreshing by itself. ---- */
+const LIB = window.BEE_LIB || null;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let toastT; function toast(m, ms){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms || 3500); }
+const BASE = new URL("../", location.href);              // BEE itself (vendor/, auth.html)
+const SCOPES = ["User.Read", "https://graph.microsoft.com/Sites.Selected"];
+const MS = {
+  app: null, account: null, tok: null,
+  async ready(){
+    if(LIB.fake || this.app) return;
+    if(!window.msal) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = new URL("vendor/msal-browser.min.js", BASE).href; s.onload = res; s.onerror = () => rej(new Error("The Microsoft sign-in couldn't load. Check the internet connection.")); document.head.appendChild(s); });
+    this.app = new msal.PublicClientApplication({ auth: { clientId: LIB.clientId, authority: "https://login.microsoftonline.com/" + LIB.tenantId, redirectUri: new URL(LIB.redirectUri || "auth.html", BASE).href }, cache: { cacheLocation: "localStorage" } });
+    await this.app.initialize(); this.account = this.app.getAllAccounts()[0] || null;
+  },
+  async signIn(){
+    if(LIB.fake) return (this.account = { name: LIB.fake.user.name, username: LIB.fake.user.id });
+    await this.ready(); const r = await this.app.loginPopup({ scopes: SCOPES, prompt: "select_account" }); this.account = r.account; this.app.setActiveAccount(r.account); return r.account;
+  },
+  async token(){
+    if(LIB.fake) return LIB.fake.token;
+    if(this.tok && this.tok.exp > Date.now() + 120e3) return this.tok.v;
+    await this.ready(); const a = this.account || this.app.getAllAccounts()[0]; if(!a) throw new Error("Please sign in.");
+    const r = await this.app.acquireTokenSilent({ scopes: SCOPES, account: a });    // no pop-up while refreshing by itself
+    this.tok = { v: r.accessToken, exp: r.expiresOn ? +new Date(r.expiresOn) : Date.now() + 30 * 60e3 }; return this.tok.v;
+  }
+};
+async function rg(path, opt){
+  opt = opt || {}; let t;
+  try{ t = await MS.token(); }catch(e){ gate("Your sign-in has expired."); throw new Error("Please sign in again."); }
+  const r = await fetch("https://graph.microsoft.com/v1.0" + path, { method: opt.method || "GET", headers: { Authorization: "Bearer " + t } });
+  if(r.status === 404 && opt.allow404) return null;
+  if(!r.ok){ let m = ""; try{ m = (await r.json()).error.message; }catch(_){} throw new Error((r.status === 403 ? "No access to the exam-room site. " : "SharePoint said " + r.status + ". ") + m); }
+  if(opt.text) return r.text();
+  const x = await r.text(); try{ return x ? JSON.parse(x) : null; }catch(_){ return null; }
+}
+let CFG = null; const ROOMCFG = () => CFG;
+/* ---- 📡 the central view of the live exam room: shared by BEE's window (68b_room.js) and its own page (app/room/).
+   Needs: rg(path, opt) (Graph), ROOMCFG() → { site, list, drive }, $, esc, toast; ROOM.box = the element that must be visible to keep polling;
+   ROOM.onCollect(files) = what to do with the collected answers files. */
+const ROOM = { room: null, t: null, rows: [], box: null, onCollect: null };
+async function roomPoll(){
+  clearTimeout(ROOM.t);
+  const box = ROOM.box && $(ROOM.box); if(box && box.classList.contains("modal") && !box.classList.contains("open")) return;
+  const R = ROOMCFG(), day = new Date().toLocaleDateString("en-CA");
+  try{
+    let url = `/sites/${R.site}/lists/${R.list}/items?$expand=fields($select=Title,ExamId,ExamTitle,Room,StudentId,Cls,Status,Answered,Questions,Lefts,Section,TimeLeft,Seen,Started)&$filter=fields/Day eq '${day}'&$top=500`, all = [];
+    for(let k = 0; url && k < 10; k++){ const r = await rg(url.replace("https://graph.microsoft.com/v1.0", "")); all.push(...(r.value || []).map(x => x.fields)); url = r["@odata.nextLink"]; }
+    ROOM.rows = all; ROOM.err = ""; ROOM.at = Date.now();
+    if(ROOM.focus){ const f = all.find(x => x.ExamId === ROOM.focus); if(f){ ROOM.room = f.Room || ""; ROOM.focus = null; } }
+  }catch(e){ ROOM.err = e.message; }
+  roomDraw(); ROOM.t = setTimeout(roomPoll, 15000);
+}
+const ROOM_ST = { writing: ["✏️ Writing", "w"], locked: ["🔒 Locked", "l"], break: ["☕ Break", "b"], "time up": ["⏰ Time up", "t"], finished: ["✓ Finished", "f"], gone: ["📴 No signal", "g"] };
+const roomSt = x => x.Status !== "finished" && Date.now() - +new Date(x.Seen || 0) > 120000 ? "gone" : x.Status;
+const roomChips = rows => ["locked", "gone", "time up", "break", "writing", "finished"].map(k => [k, rows.filter(x => roomSt(x) === k).length]).filter(([, n]) => n)
+  .map(([k, n]) => `<span class="room-chip ${ROOM_ST[k][1]}">${ROOM_ST[k][0].split(" ")[0]} ${n} ${ROOM_ST[k][0].split(" ").slice(1).join(" ").toLowerCase()}</span>`).join("");
+function roomDraw(){
+  const rows = ROOM.rows, inRoom = ROOM.room !== null;
+  $("#roomWhen").textContent = ROOM.at ? "updated " + new Date(ROOM.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
+  $("#roomBack").classList.toggle("hidden", !inRoom);
+  $("#roomName").textContent = inRoom ? "🚪 " + (ROOM.room || "No room given") : `🏫 Today's rooms`;
+  $("#roomCollect").classList.toggle("hidden", !inRoom);
+  if(ROOM.err){ $("#roomGrid").innerHTML = `<p class="err">⚠️ ${esc(ROOM.err)}</p>`; return; }
+  if(!inRoom){
+    const by = new Map(); rows.forEach(x => { const k = x.Room || ""; if(!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    $("#roomSum").innerHTML = rows.length ? roomChips(rows) + `<span class="hint">${rows.length} laptop${rows.length === 1 ? "" : "s"} in ${by.size} room${by.size === 1 ? "" : "s"}</span>` : "";
+    $("#roomGrid").className = "room-grid rooms";
+    $("#roomGrid").innerHTML = !rows.length ? `<p class="hint">No live exam today yet. Make a 💻 Computer version with 📡 Live exam room ticked: its room appears here when the first student signs in.</p>` :
+      [...by.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, L]) => { const bad = L.filter(x => ["locked", "gone"].includes(roomSt(x))).length, ex = [...new Set(L.map(x => x.ExamTitle || "Exam"))];
+        return `<button type="button" class="room-room${bad ? " alert" : ""}" data-room="${esc(k)}"><div class="room-name">🚪 ${esc(k || "No room given")}</div><div class="hint">${ex.map(esc).join(" · ")}</div>
+          <div class="room-sum">${roomChips(L)}</div><div class="hint">${L.length} laptop${L.length === 1 ? "" : "s"}${bad ? ` · <b class="room-warn">${bad} need${bad === 1 ? "s" : ""} a look</b>` : ""}</div></button>`; }).join("");
+    return;
+  }
+  const L = rows.filter(x => (x.Room || "") === ROOM.room), mm = s => s < 0 ? "" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  $("#roomSum").innerHTML = roomChips(L);
+  $("#roomGrid").className = "room-grid";
+  const exams = [...new Set(L.map(x => x.ExamId))];
+  $("#roomGrid").innerHTML = !L.length ? `<p class="hint">Nobody in this room yet.</p>` : exams.map(id => { const E = L.filter(x => x.ExamId === id).sort((a, b) => String(a.Title).localeCompare(String(b.Title)));
+    return `<div class="room-exam"><h4>${esc(E[0].ExamTitle || "Exam")} <span class="hint">${E.length} laptop${E.length === 1 ? "" : "s"}</span></h4><div class="room-cards">${E.map(x => { const s = roomSt(x), S = ROOM_ST[s] || ROOM_ST.gone, age = Math.round((Date.now() - +new Date(x.Seen || 0)) / 1000);
+      return `<div class="room-card ${S[1]}"><div class="room-name">${esc(x.Title || "?")}</div><div class="hint">${[x.Cls, x.StudentId].filter(Boolean).map(esc).join(" · ")}</div>
+        <div class="room-st">${S[0]}${x.Section ? ` · section ${esc(x.Section)}` : ""}</div>
+        <div class="room-facts"><span>${+x.Answered || 0}/${+x.Questions || 0} answered</span>${x.TimeLeft >= 0 && s !== "finished" ? `<span>⏱ ${mm(+x.TimeLeft)}</span>` : ""}${+x.Lefts ? `<span class="room-warn">left the test ×${+x.Lefts}</span>` : ""}</div>
+        <div class="hint">${s === "gone" ? "last heard " + Math.round(age / 60) + " min ago" : age < 60 ? "just now" : Math.round(age / 60) + " min ago"}</div></div>`; }).join("")}</div></div>`; }).join("");
+}
+$("#roomGrid").addEventListener("click", e => { const r = e.target.closest("[data-room]"); if(r){ ROOM.room = r.dataset.room; roomDraw(); if(ROOM.onRoom) ROOM.onRoom(); } });
+$("#roomBack").onclick = () => { ROOM.room = null; roomDraw(); if(ROOM.onRoom) ROOM.onRoom(); };
+$("#roomRefresh").onclick = () => roomPoll();
+$("#roomCollect").onclick = async () => {
+  if(ROOM.room === null) return; const R = ROOMCFG(), b = $("#roomCollect"), lbl = b.textContent; b.disabled = true; b.textContent = "Collecting…";
+  try{
+    const ids = [...new Set(ROOM.rows.filter(x => (x.Room || "") === ROOM.room).map(x => x.ExamId))], kids = [];
+    for(const id of ids) kids.push(...(((await rg(`/drives/${R.drive}/root:/${encodeURIComponent(id)}:/children?$select=id,name&$top=500`, { allow404: true })) || {}).value || []));
+    if(!kids.length) return toast("No answers online yet for this exam.");
+    const files = [];
+    for(let i = 0; i < kids.length; i += 4) files.push(...await Promise.all(kids.slice(i, i + 4).map(async k => new File([await rg(`/drives/${R.drive}/items/${k.id}/content`, { text: true })], k.name))));
+    ROOM.onCollect(files);
+  }catch(e){ toast("⚠️ " + e.message, 7000); }
+  finally{ b.disabled = false; b.textContent = lbl; }
+};
+
+function zipStore(files){
+  const crcT = zipStore.t || (zipStore.t = Array.from({ length: 256 }, (_, n) => { let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc = d => { let c = 0xFFFFFFFF; for(let i = 0; i < d.length; i++) c = crcT[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for(const f of files){
+    const nm = enc.encode(f.name), c = crc(f.data), h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, c, 4], [18, f.data.length, 4], [22, f.data.length, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nm, f.data);
+    const cd = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, c, 4], [20, f.data.length, 4], [24, f.data.length, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? cd.setUint32(o, v, true) : cd.setUint16(o, v, true));
+    central.push(new Uint8Array(cd.buffer), nm);
+    off += 30 + nm.length + f.data.length;
+  }
+  const cs = central.reduce((a, x) => a + x.length, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cs, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+
+function gate(msg, err){ $("#gate").classList.remove("hidden"); $("#app").classList.add("hidden"); if(msg) $("#gateMsg").textContent = msg; $("#gateErr").textContent = err || ""; }
+async function go(){
+  const a = MS.account; $("#who").textContent = a ? (a.name || a.username) : "";
+  try{
+    const u = new URL(LIB.siteUrl), site = (await rg(`/sites/${u.hostname}:${u.pathname.replace(/\/$/, "")}?$select=id`)).id;
+    const txt = await rg(`/sites/${site}/drive/root:/${encodeURIComponent("BEE Library")}/settings.json:/content`, { text: true });
+    let st = null; try{ st = JSON.parse(txt); if(typeof st === "string") st = JSON.parse(st); }catch(_){}
+    CFG = st && st.room;
+    if(!CFG) return gate("The exam room isn't set up yet: the admin does it once in BEE › 📚 Library › ⚙️ Library settings › 📡 Live exam room.");
+  }catch(e){ return gate("Couldn't read the library's settings.", e.message); }
+  $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const h = decodeURIComponent(location.hash.slice(1)); ROOM.room = h ? h : null;
+  roomPoll();
+}
+ROOM.box = "#app";
+ROOM.onRoom = () => { history.replaceState(null, "", ROOM.room === null ? location.pathname + location.search : "#" + encodeURIComponent(ROOM.room)); };
+ROOM.onCollect = files => Promise.all(files.map(async f => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))).then(fs => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(zipStore(fs)); a.download = "answers_" + (ROOM.room || "room").replace(/[^\w -]+/g, "") + "_" + new Date().toISOString().slice(0, 10) + ".zip";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`📥 ${files.length} sealed answer file${files.length === 1 ? "" : "s"} in a ZIP. Open them in BEE › 📥 Student answers.`, 7000);
+});
+window.addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)); ROOM.room = h || null; roomDraw(); });
+$("#signIn").onclick = async () => { $("#gateErr").textContent = ""; try{ await MS.signIn(); await go(); }catch(e){ $("#gateErr").textContent = /cancel/i.test(String(e && (e.errorCode || e.message))) ? "The sign-in window was closed." : (e.message || String(e)); } };
+$("#fsBtn").onclick = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+$("#bigBtn").onclick = () => { document.body.classList.toggle("big"); try{ localStorage.setItem("beeRoomBig", document.body.classList.contains("big") ? "1" : ""); }catch(_){} };
+try{ if(localStorage.getItem("beeRoomBig")) document.body.classList.add("big"); }catch(_){}
+setInterval(() => { $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }, 1000);
+(async () => {
+  if(!LIB || LIB.mode !== "sharepoint") return gate("The live exam room works with the school's SharePoint library. Open it from the BEE with the library on SharePoint.", ""), $("#signIn").classList.add("hidden");
+  try{ await MS.ready(); if(LIB.fake ? false : MS.account){ await go(); } }catch(e){ $("#gateErr").textContent = e.message; }
+})();
+
+</script></body></html>
